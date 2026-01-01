@@ -1,10 +1,9 @@
 package main
 
 import (
-	"cmp"
+	"container/heap"
 	"fmt"
 	"math"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -20,7 +19,7 @@ func Parse(in []byte) []node {
 			p, _ := strconv.Atoi(part)
 			o = append(o, p)
 		}
-		out = append(out, node{line, o})
+		out = append(out, node{name: line, val: o})
 	}
 
 	return out
@@ -37,106 +36,83 @@ func CalculateDistance3D(p1, p2 []int) (float64, error) {
 	dy := float64(p2[1] - p1[1])
 	dz := float64(p2[2] - p1[2])
 
-	// Sum the squares of the differences
-	sumOfSquares := math.Pow(dx, 2) + math.Pow(dy, 2) + math.Pow(dz, 2)
-
 	// Return the square root
-	return math.Sqrt(sumOfSquares), nil
-}
-
-func AddSorted(slice []vertex, item vertex, size int) []vertex {
-	// 1. Find the position where 'item' should be inserted
-	// If the item exists, 'i' is its index. If not, 'i' is where it should go.
-	i, _ := slices.BinarySearchFunc(slice, item, func(a, b vertex) int {
-		return cmp.Compare(a.distance, b.distance)
-	})
-
-	// Optional: If you want to allow duplicates, ignore 'found'.
-	// If you want unique items only, check: if found { return slice }
-
-	// 2. Insert the item at index 'i'
-	s := slices.Insert(slice, i, item)
-	return s[:min(len(s), size)]
+	return math.Pow(dx, 2) + math.Pow(dy, 2) + math.Pow(dz, 2), nil
 }
 
 type node struct {
-	name string
-	val  []int
+	name     string
+	val      []int
+	distance float64
 }
 
 type edge struct {
+	name     string
+	distance float64
+
 	node1 node
 	node2 node
+
+	index int // The index of the item in the heap.
 }
 
-type vertex struct {
-	distance float64
-	edge     edge
+// A PriorityQueue implements heap.Interface and holds Items.
+type PriorityQueue []*edge
+
+func (pq PriorityQueue) Len() int { return len(pq) }
+
+func (pq PriorityQueue) Less(i, j int) bool {
+	// We want Pop to give us the highest, not lowest, priority so we use greater than here.
+	return pq[i].distance < pq[j].distance
 }
 
-func Puzzle(in []node, size int) int {
-	distances := []vertex{}
+func (pq PriorityQueue) Swap(i, j int) {
+	pq[i], pq[j] = pq[j], pq[i]
+	pq[i].index = i
+	pq[j].index = j
+}
+
+func (pq *PriorityQueue) Push(x any) {
+	n := len(*pq)
+	item := x.(*edge)
+	item.index = n
+	*pq = append(*pq, item)
+}
+
+func (pq *PriorityQueue) Pop() any {
+	old := *pq
+	n := len(old)
+	item := old[n-1]
+	old[n-1] = nil  // don't stop the GC from reclaiming the item eventually
+	item.index = -1 // for safety
+	*pq = old[0 : n-1]
+	return item
+}
+
+func Puzzle(in []node) int {
+	pq := PriorityQueue{}
+
 	for i, point := range in {
-		for c, other := range in[1+i:] {
+		for _, other := range in[1+i:] {
 			distance, _ := CalculateDistance3D(point.val, other.val)
-			distances = AddSorted(distances, vertex{distance: distance, edge: edge{point, other}}, size)
+			heap.Push(&pq, &edge{
+				distance: distance,
+				node1:    point,
+				node2:    other,
+				index:    i,
+			})
 		}
 	}
 
-	count := map[string][]node{}
-	for _, n := range distances[:size] {
-		if _, ok := count[n.edge.node1.name]; ok {
-			count[n.edge.node1.name] = append(count[n.edge.node1.name], n.edge.node2)
-		} else {
-			count[n.edge.node1.name] = []node{n.edge.node2}
-		}
-		if _, ok := count[n.edge.node2.name]; ok {
-			count[n.edge.node2.name] = append(count[n.edge.node2.name], n.edge.node1)
-		} else {
-			count[n.edge.node2.name] = []node{n.edge.node1}
-		}
-	}
-
-	var v func(node, string)
-
-	out := map[string]int{}
 	visited := map[string]int{}
-	proccesed := map[string]int{}
-	v = func(n node, name string) {
-		if _, ok := visited[n.name]; ok {
-			return
-		}
-		// if _, ok := visited[n.name]; ok {
-		out[name]++
-		proccesed[n.name] = 1
-		visited[n.name] = 1
-
-		for _, nn := range count[n.name] {
-			v(nn, name)
+	for pq.Len() > 0 {
+		ed := heap.Pop(&pq).(*edge)
+		visited[ed.node1.name] = 1
+		visited[ed.node2.name] = 1
+		if len(visited) == len(in) {
+			return ed.node1.val[0] * ed.node2.val[0]
 		}
 	}
 
-	top := make([]int, 0, 3)
-	for name, n := range count {
-		if _, ok := proccesed[name]; ok {
-			continue
-		}
-		for _, no := range n {
-			v(no, name)
-		}
-		visited = map[string]int{}
-
-		idx, _ := slices.BinarySearch(top, out[name])
-		top = slices.Insert(top, idx, out[name])
-
-		if len(top) > 3 {
-			top = top[1:]
-		}
-	}
-
-	sum := 1
-	for _, s := range top {
-		sum *= s
-	}
-	return sum
+	return 0
 }

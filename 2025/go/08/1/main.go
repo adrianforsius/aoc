@@ -77,7 +77,7 @@ type vertex struct {
 func Puzzle(in []node, size int) int {
 	distances := []vertex{}
 	for i, point := range in {
-		for c, other := range in[1+i:] {
+		for _, other := range in[1+i:] {
 			distance, _ := CalculateDistance3D(point.val, other.val)
 			distances = AddSorted(distances, vertex{distance: distance, edge: edge{point, other}}, size)
 		}
@@ -95,6 +95,10 @@ func Puzzle(in []node, size int) int {
 		} else {
 			count[n.edge.node2.name] = []node{n.edge.node1}
 		}
+		// count = append(count, n.edge.node2)
+		// count = append(count, n.edge.node1)
+		// count[n.edge.node2.name] = n.edge.node1
+		// count[n.edge.node1.name] = n.edge.node2
 	}
 
 	var v func(node, string)

@@ -32,11 +32,11 @@ func Example() []byte {
 }
 
 func TestExample(t *testing.T) {
-	const expected = 131580
-	assert.Equal(t, expected, Puzzle(Parse(Example()), 10))
+	const expected = 25272
+	assert.Equal(t, expected, Puzzle(Parse(Example())))
 }
 
 func TestInput(t *testing.T) {
 	const expected = 7287158758 // too low
-	assert.Equal(t, expected, Puzzle(Parse(Input()), 1000))
+	assert.Equal(t, expected, Puzzle(Parse(Input())))
 }
