@@ -1,13 +1,12 @@
 package main
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 )
 
 type machine struct {
-	lights  []int
+	lights  []bool
 	buttons [][]int
 	power   []int
 }
@@ -22,12 +21,12 @@ func Parse(in []byte) []machine {
 		part := strings.Split(line, " ")
 		for _, p := range part {
 			if p[0] == '[' {
-				lights := []int{}
+				lights := []bool{}
 				for _, v := range p[1 : len(p)-1] {
 					if v == '#' {
-						lights = append(lights, 1)
+						lights = append(lights, false)
 					} else {
-						lights = append(lights, 0)
+						lights = append(lights, true)
 					}
 				}
 				m.lights = lights
@@ -56,8 +55,49 @@ func Parse(in []byte) []machine {
 	return out
 }
 
+func sum(a []bool, b []int) []bool {
+	tmp := make([]bool, len(a))
+	copy(tmp, a)
+	for _, v := range b {
+		tmp[v] = !a[v]
+	}
+	return tmp
+}
+
+func check(a []bool) bool {
+	for _, v := range a {
+		if !v {
+			return false
+		}
+	}
+	return true
+}
+
+type try struct {
+	value [][]bool
+	count int
+}
+
 func Puzzle(in []machine) int {
-	sum := 0
-	fmt.Printf("%+v", in)
-	return sum
+	out := 0
+
+	for _, m := range in {
+		queue := []try{{[][]bool{m.lights}, 0}}
+
+		for len(queue) > 0 {
+			v, rest := queue[0], queue[1:]
+			queue = rest
+
+			for _, b := range m.buttons {
+				a := sum(v.value[0], b)
+				if check(a) {
+					out += v.count + 1
+					goto cont
+				}
+				queue = append(queue, try{append([][]bool{a}, v.value...), v.count + 1})
+			}
+		}
+	cont:
+	}
+	return out
 }
