@@ -84,10 +84,7 @@ func div(a []int) ([]int, int) {
 	for {
 		next := make([]int, len(a))
 		for i := 0; i < len(a); i++ {
-			if a[i] == 1 {
-				// if count == 0 {
-				// 	return a, count + 1
-				// }
+			if a[i]%2 == 1 {
 				return a, count
 			}
 			next[i] = a[i] / 2
