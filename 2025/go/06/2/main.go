@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -34,32 +35,16 @@ func calc(vals []string, sign string) int {
 }
 
 func Puzzle(lines []string) int {
-	ind := []Index{}
-
-	start := 0
-	sign := string(lines[len(lines)-1][0])
-	for count, char := range lines[len(lines)-1][1:] {
-		if string(char) != " " {
-			ind = append(ind, Index{[]int{start, count}, sign})
-			start = count
-			sign = string(char)
-		}
-	}
-	ind = append(ind, Index{[]int{ind[len(ind)-1].index[1], -1}, sign})
-
 	sum := 0
-	for _, ind := range ind {
+	for count := 0; count < len(lines[0]); count++ {
 		groups := []string{}
+		start, end := count*4, count*4+4
 		for e := 0; e < len(lines)-1; e++ {
-			start, end := ind.index[0], ind.index[1]
-			var group string
-			if end == -1 {
-				group = lines[e][start:]
-			} else {
-				group = lines[e][start:end]
-			}
+			group := lines[e][start:end]
 			groups = append(groups, group)
 		}
+		fmt.Println(groups)
+
 		nums := []string{}
 		for i := 0; i < len(groups[0]); i++ {
 			num := ""
@@ -71,8 +56,7 @@ func Puzzle(lines []string) int {
 			}
 			nums = append(nums, num)
 		}
-		sum += calc(nums, ind.sign)
-
+		sum += calc(nums, string(lines[len(lines)-1][count*4]))
 	}
 	return sum
 }

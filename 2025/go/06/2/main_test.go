@@ -2,9 +2,11 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -38,5 +40,9 @@ func TestExample(t *testing.T) {
 
 func TestInput(t *testing.T) {
 	const expected = 11052310600986
+	ti := time.Now()
+	defer func() {
+		fmt.Println("time", time.Since(ti))
+	}()
 	assert.Equal(t, expected, Puzzle(Parse(Input())))
 }

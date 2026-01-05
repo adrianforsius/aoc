@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -57,31 +58,43 @@ func Parse(in []byte) []machine {
 	return out
 }
 
-func sum(a, b []int) []int {
+func sub(a, b []int) []int {
 	tmp := make([]int, len(a))
 	copy(tmp, a)
 	for _, v := range b {
-		tmp[v]++
+		tmp[v]--
 	}
 	return tmp
 }
 
-func check(a, want []int) bool {
-	for i, v := range a {
-		if v != want[i] {
+func check(a []int) bool {
+	for _, v := range a {
+		if v%2 == 1 {
+			return false
+		}
+		if v < 0 {
 			return false
 		}
 	}
 	return true
 }
 
-func invalid(a, want []int) bool {
-	for i, v := range a {
-		if v > want[i] {
-			return true
+func div(a []int) ([]int, int) {
+	count := 0
+	for {
+		next := make([]int, len(a))
+		for i := 0; i < len(a); i++ {
+			if a[i] == 1 {
+				// if count == 0 {
+				// 	return a, count + 1
+				// }
+				return a, count
+			}
+			next[i] = a[i] / 2
 		}
+		a = next
+		count++
 	}
-	return false
 }
 
 type button struct {
@@ -115,10 +128,9 @@ func Puzzle(in []machine) int {
 			buttons = append(buttons, button{b, mi})
 		}
 
-		start := make([]int, len(m.power))
 		var f func(t try)
-		// fmt.Println("buttons", m.buttons)
 		count := 0
+		vals := []int{}
 		f = func(v try) {
 			if count > 0 {
 				return
@@ -132,13 +144,14 @@ func Puzzle(in []machine) int {
 				btn.count--
 				v.buttons[i] = btn
 
-				a := sum(v.value, b.value)
+				a := sub(v.value, b.value)
 				// fmt.Println("i", i, "val", b, "a", a)
 
-				if check(a, m.power) {
+				if check(a) {
 					count = v.count + 1
-					fmt.Println("i", i, "val", b, "a", a)
-					fmt.Println("count", count)
+					vals = a
+					// fmt.Println("i", i, "val", b, "a", a)
+					// fmt.Println("count", count)
 					return
 				}
 
@@ -147,8 +160,18 @@ func Puzzle(in []machine) int {
 				f(try{a, v.count + 1, tmp})
 			}
 		}
-		f(try{start, 0, buttons})
-		out += count
+		f(try{m.power, 0, buttons})
+		fmt.Println("buttons", m.buttons)
+
+		firstCount := count
+		// fmt.Println("vals", vals, "power", m.power)
+		top, mul := div(vals)
+		count = 0
+		f(try{top, 0, buttons})
+		add := (count * int(math.Pow(2, float64(mul)))) + firstCount
+		// fmt.Println("add", add, "first", firstCount, "top", top, "mul", mul, "count", count, "pow", (int(math.Pow(2, float64(mul)))))
+		fmt.Println("out", out)
+		out += add
 	}
 	return out
 }

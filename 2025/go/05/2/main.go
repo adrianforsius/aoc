@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 )
@@ -23,7 +22,6 @@ func Parse(in []byte) Ingridients {
 		out = append(out, []int{start, end})
 	}
 	available := strings.Split(parts[1], "\n")
-	fmt.Println(len(out))
 
 	return Ingridients{out, available}
 }
