@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 )
 
@@ -23,6 +24,7 @@ func Parse(in []byte) map[string]device {
 type target struct {
 	visited map[string]string
 	path    string
+	name    string
 }
 
 func Puzzle(in map[string]device) int {
@@ -44,143 +46,88 @@ func Puzzle(in map[string]device) int {
 		"fft-dac": 0,
 		"dac-fft": 0,
 	}
-	addPath := func(dev target, name, path string) (target, bool) {
-		if dev.path == path {
-			if _, ok := paths[path][name]; ok {
-				for i, v := range dev.visited {
+
+	q := []target{
+		{map[string]string{}, "svr", "svr"},
+		{map[string]string{}, "fft", "fft"},
+		{map[string]string{}, "dac", "dac"},
+	}
+	visited := map[string]string{}
+
+	for len(q) > 0 {
+		t, rest := q[0], q[1:]
+		q = rest
+		t.visited[t.name] = t.name
+
+		fmt.Println("item", t, "counts", counts)
+		if path, ok := visited[t.name]; ok {
+			if t.path == "svr" && path == "fft" {
+				path := "svr-fft"
+				for i, v := range t.visited {
 					paths[path][i] = v
 				}
 				counts[path]++
-				return dev, true
 			}
+			if t.path == "fft" && path == "svr" {
+				path := "svr-fft"
+				for i, v := range t.visited {
+					paths[path][i] = v
+				}
+				counts[path]++
+			}
+			if t.path == "svr" && path == "dac" {
+				path := "svr-dac"
+				for i, v := range t.visited {
+					paths[path][i] = v
+				}
+				counts[path]++
+			}
+			if t.path == "dac" && path == "svr" {
+				path := "svr-dac"
+				for i, v := range t.visited {
+					paths[path][i] = v
+				}
+				counts[path]++
+			}
+			if t.path == "out" {
+				path := fmt.Sprint(path, "-out")
+				for i, v := range t.visited {
+					paths[path][i] = v
+				}
+				counts[path]++
+			}
+			if path == "out" {
+				path := fmt.Sprint(t.path, "-out")
+				for i, v := range t.visited {
+					paths[path][i] = v
+				}
+				counts[path]++
+			}
+			continue
 		}
-		return dev, false
-	}
 
-	var f func(target, string)
-	count := 0
-	f = func(t target, name string) {
-		count++
-		t.visited[name] = name
-		// if count%100 == 0 {
-		// 	fmt.Println(paths)
-		// 	// time.Sleep(time.Second * 3)
+		// if t.name == "fft" && t.path != "fft" || t.name == "dac" && t.path != "dac" {
+		// 	path := fmt.Sprint(t.name, t.path)
+		// 	for i, v := range t.visited {
+		// 		paths[path][i] = v
+		// 	}
+		//
 		// }
-		// fmt.Println("track", t)
-		// time.Sleep(time.Second * 1)
-		// in[name] = dev
-		for _, out := range in[name].outputs {
-			// if out == "out" && s.dac && s.fft {
-			if t.path == "" {
-				if _, ok := paths["svr-dac"][out]; ok {
-					for i, v := range t.visited {
-						paths["svr-dac"][i] = v
-					}
-					t.path = "dac-fft"
-					counts["svr-dac"]++
-					continue
-				}
-				if _, ok := paths["svr-fft"][out]; ok {
-					for i, v := range t.visited {
-						paths["svr-fft"][i] = v
-					}
-					t.path = "fft-dac"
-					counts["svr-fft"]++
-					continue
-				}
+		visited[t.name] = t.path
+		if t.name == "out" {
+			path := fmt.Sprint(t.path, "-out")
+			for i, v := range t.visited {
+				paths[path][i] = v
 			}
+			continue
+		}
 
-			_, added := addPath(t, out, "fft-dac")
-			if added {
-				continue
-			}
-
-			_, added = addPath(t, out, "dac-fft")
-			if added {
-				continue
-			}
-
-			_, added = addPath(t, out, "fft-out")
-			if added {
-				continue
-			}
-
-			_, added = addPath(t, out, "dac-out")
-			if added {
-				continue
-			}
-
-			_, added = addPath(t, out, "svr-out")
-			if added {
-				continue
-			}
-
-			if out == "dac" {
-				// fmt.Println("first dac", t)
-				if t.path == "" {
-					for i, v := range t.visited {
-						paths["svr-dac"][i] = v
-					}
-					t.path = "dac-fft"
-					t.visited = map[string]string{}
-					counts["svr-dac"]++
-				}
-				if t.path == "fft-dac" {
-					for i, v := range t.visited {
-						paths["fft-dac"][i] = v
-					}
-					t.path = "dac-out"
-					t.visited = map[string]string{}
-					counts["fft-dac"]++
-				}
-			}
-
-			if out == "fft" {
-				// fmt.Println("first fft", t)
-				if t.path == "" {
-					for i, v := range t.visited {
-						paths["svr-fft"][i] = v
-					}
-					t.path = "fft-dac"
-					t.visited = map[string]string{}
-					counts["svr-fft"]++
-				}
-				if t.path == "dac-fft" {
-					for i, v := range t.visited {
-						paths["dac-fft"][i] = v
-					}
-					t.path = "fft-out"
-					t.visited = map[string]string{}
-					counts["dac-fft"]++
-				}
-			}
-			if out == "out" {
-				// fmt.Println("first out", t.path)
-				if t.path == "fft-out" {
-					for i, v := range t.visited {
-						paths["fft-out"][i] = v
-					}
-					counts["fft-out"]++
-					continue
-				}
-				if t.path == "dac-out" {
-					for i, v := range t.visited {
-						paths["dac-out"][i] = v
-					}
-					counts["dac-out"]++
-					continue
-				}
-				if t.path == "" {
-					for i, v := range t.visited {
-						paths["svr-out"][i] = v
-					}
-					continue
-				}
-			}
-			f(t, out)
+		q = rest
+		for _, out := range in[t.name].outputs {
+			t.name = out
+			q = append(q, t)
 		}
 	}
-	f(target{map[string]string{}, ""}, "svr")
 
 	dac := counts["svr-dac"] * counts["dac-fft"] * counts["fft-out"]
 	fft := counts["svr-fft"] * counts["fft-dac"] * counts["dac-out"]
