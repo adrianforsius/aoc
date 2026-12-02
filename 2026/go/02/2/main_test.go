@@ -31,9 +31,48 @@ func MyExample() []byte {
 	return contents
 }
 
+func MyExample1() []byte {
+	contents, err := os.ReadFile("example1.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return contents
+}
+
+func MyExample2() []byte {
+	contents, err := os.ReadFile("example2.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return contents
+}
+
+func MyExample3() []byte {
+	contents, err := os.ReadFile("example3.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return contents
+}
+
 func TestExample(t *testing.T) {
-	const expected = 193050
+	const expected = 32
 	assert.Equal(t, expected, Puzzle(Parse(MyExample())))
+}
+
+func TestExample1(t *testing.T) {
+	const expected = 33
+	assert.Equal(t, expected, Puzzle(Parse(MyExample1())))
+}
+
+func TestExample2(t *testing.T) {
+	const expected = 55
+	assert.Equal(t, expected, Puzzle(Parse(MyExample2())))
+}
+
+func TestExample3(t *testing.T) {
+	const expected = 103
+	assert.Equal(t, expected, Puzzle(Parse(MyExample3())))
 }
 
 func TestInput(t *testing.T) {
