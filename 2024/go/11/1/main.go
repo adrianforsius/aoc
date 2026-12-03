@@ -14,7 +14,7 @@ func Parse(in string) []int {
 	return line
 }
 
-func Day1(stones []int, blinks int) int {
+func Day1(stones []int) int {
 	// for i := 0; i < 6; i++ {
 	for i := 0; i < 25; i++ {
 		stones = NewStones(stones)

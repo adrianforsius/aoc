@@ -34,8 +34,9 @@ func (g Grid) valid(coord Coord) bool {
 }
 
 type Lot struct {
-	Sides map[Coord]int
-	Size  int
+	Sides     map[Coord]int
+	Size      int
+	Parameter int
 }
 
 func (g Grid) Walk(coord Coord) Lot {
