@@ -67,38 +67,8 @@ func Puzzle(in [][]string) int {
 
 			start := Point{y, x}
 			for i := 1; i < sizeMax; i++ {
-				// a := start
-
-				// b := start
-				// b.Y = b.Y + i/2
-				// b.X = b.X - i/2
-
-				// c := start
-				// c.Y = c.Y + i
-
-				// d := start
-				// d.Y = d.Y + i/2
-				// d.X = d.X + i/2
-
-				// count := 0
-				// for _, c := range []Point{b, c, d} {
-				// 	if !check([]Point{c}, in) {
-				// 		break
-				// 	}
-				// 	if in[c.Y][c.X] != "#" {
-				// 		break
-				// 	}
-				// 	count++
-				// }
-				// if count == 3 {
-				// 	squareCount[normalize(Square{a, b, c, d})] = 1
-				// }
-
 				coms := combinations(in, start, i)
 				for _, s := range coms {
-					// b = rotate(b, a)
-					// c = rotate(c, a)
-					// d = rotate(d, a)
 
 					count := 0
 					for _, c := range s {
