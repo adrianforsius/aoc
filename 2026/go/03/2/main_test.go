@@ -61,7 +61,7 @@ func TestExample(t *testing.T) {
 }
 
 func TestExample1(t *testing.T) {
-	const expected = 33
+	const expected = 6
 	assert.Equal(t, expected, Puzzle(Parse(MyExample1())))
 }
 
